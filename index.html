@@ -1,0 +1,3625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none';">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#d4af37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="لوحة فاتورتك">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest-admin.json">
+  <title>لوحة الإدارة — فاتورتك AI</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --bg-elev: #141414;
+      --surface: #1a1a1a;
+      --surface-hover: #222222;
+      --border: #2c2c2c;
+      --border-strong: #404040;
+      --gold: #d4af37;
+      --gold-hover: #e5c453;
+      --gold-press: #b89428;
+      --gold-soft: rgba(212, 175, 55, 0.12);
+      --gold-border: rgba(212, 175, 55, 0.38);
+      --text: #f5f2ea;
+      --text-secondary: #c9c3b6;
+      --text-muted: #9a9486;
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --ok-border: rgba(52, 211, 153, 0.35);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.38);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.12);
+      --err-border: rgba(248, 113, 113, 0.38);
+      --info: #93c5fd;
+      --info-bg: rgba(147, 197, 253, 0.12);
+      --info-border: rgba(147, 197, 253, 0.35);
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: #0f0f0f;
+      color: #f5f5f5;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #0f0f0f;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% -10%, rgba(212, 175, 55, 0.08), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 15% 100%, rgba(212, 175, 55, 0.04), transparent 70%);
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    bdi, .ltr-mono {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--gold-border);
+    }
+
+    .btn:focus-visible,
+    .input:focus-visible,
+    .select:focus-visible,
+    .textarea:focus-visible,
+    .tab-btn:focus-visible,
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111111;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--gold-hover);
+      border-color: var(--gold-hover);
+      color: #0b0b0b;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--gold-press);
+    }
+
+    .btn-gold-outline {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold-hover);
+    }
+
+    .btn-gold-outline:hover:not(:disabled) {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: var(--err);
+    }
+
+    .btn-success {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--ok);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      gap: 5px;
+    }
+
+    .btn svg, .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      color: var(--gold-hover);
+      border-color: var(--gold-border);
+      background: var(--surface-hover);
+    }
+
+    .icon-btn-xs {
+      width: 28px;
+      height: 28px;
+    }
+
+    .icon-btn-xs svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #121212;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input:hover,
+    .select:hover,
+    .textarea:hover {
+      border-color: #555555;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--gold);
+      background: #151515;
+    }
+
+    .input-ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .input-group .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .input {
+      padding-left: 46px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      width: 34px;
+      height: 34px;
+      color: var(--text-muted);
+    }
+
+    .password-toggle:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--gold);
+    }
+
+    /* Alerts / Banners */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .alert svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #fde68a;
+    }
+
+    .alert-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: #fecaca;
+    }
+
+    .alert-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #a7f3d0;
+    }
+
+    .alert-content {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    /* Login View */
+    .login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 32px 26px 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+    }
+
+    .brand-badge svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .login-subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .login-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .login-footer a {
+      color: var(--gold-hover);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 15, 15, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-logo svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .topbar-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .session-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .session-timer svg {
+      width: 15px;
+      height: 15px;
+      color: var(--gold);
+    }
+
+    .session-timer.is-low {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: #fecaca;
+    }
+
+    .session-timer.is-low svg {
+      color: var(--err);
+    }
+
+    /* Main Container */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 18px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--gold-hover);
+      border-bottom-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .tab-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #262626;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-count {
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--gold-hover);
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--border-strong);
+    }
+
+    .stat-card.accent-gold::before { background: var(--gold); }
+    .stat-card.accent-ok::before { background: var(--ok); }
+    .stat-card.accent-err::before { background: var(--err); }
+    .stat-card.accent-info::before { background: var(--info); }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Card Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elev);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title svg {
+      width: 18px;
+      height: 18px;
+      color: var(--gold);
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    /* Create License Form Grid */
+    .create-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .col-span-4 { grid-column: span 4; }
+    .col-span-3 { grid-column: span 3; }
+    .col-span-2 { grid-column: span 2; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-10 { grid-column: span 10; }
+    .col-span-12 { grid-column: span 12; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      inset-inline-start: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-wrap .input {
+      padding-inline-start: 36px;
+      min-height: 38px;
+    }
+
+    .toolbar .select {
+      width: auto;
+      min-width: 136px;
+      min-height: 38px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      min-width: 820px;
+    }
+
+    thead th {
+      background: #141414;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #242424;
+      vertical-align: middle;
+      font-size: 0.89rem;
+      color: var(--text);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: rgba(212, 175, 55, 0.035);
+    }
+
+    .key-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 240px;
+    }
+
+    .key-text {
+      color: var(--gold-hover);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .device-text {
+      color: var(--text-secondary);
+      max-width: 180px;
+      display: inline-block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .notes-cell {
+      max-width: 210px;
+      color: var(--text-secondary);
+      word-break: break-word;
+      font-size: 0.84rem;
+    }
+
+    .log-detail-cell {
+      max-width: 340px;
+      color: var(--text-secondary);
+      word-break: break-word;
+      font-size: 0.84rem;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .quota-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 105px;
+    }
+
+    .quota-nums {
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #2b2b2b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 3px;
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill.is-full {
+      background: var(--err);
+    }
+
+    .progress-fill.is-high {
+      background: var(--warn);
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    /* Status Badges (compact rectangular tags) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .badge-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .badge-plan {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold-hover);
+      font-weight: 600;
+    }
+
+    .badge-neutral {
+      background: #242424;
+      border-color: #383838;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .table-empty {
+      padding: 38px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-sm {
+      max-width: 430px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #141414;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: min(390px, calc(100vw - 36px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #1f1f1f;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      animation: toast-in 0.18s ease-out;
+    }
+
+    .toast.toast-ok { border-inline-start: 3px solid var(--ok); }
+    .toast.toast-err { border-inline-start: 3px solid var(--err); }
+    .toast.toast-warn { border-inline-start: 3px solid var(--warn); }
+    .toast.toast-info { border-inline-start: 3px solid var(--gold); }
+
+    .toast-msg {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .toast-close {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0 4px;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .toast-close:hover {
+      color: var(--text);
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Security Note Footer */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      background: var(--bg-elev);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .col-span-4 { grid-column: span 6; }
+      .col-span-3 { grid-column: span 6; }
+      .col-span-2 { grid-column: span 6; }
+      .col-span-10 { grid-column: span 12; }
+    }
+
+    @media (max-width: 640px) {
+      .main {
+        padding: 14px 12px 34px;
+      }
+      .topbar-inner {
+        padding: 10px 12px;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .stat-card {
+        padding: 12px 14px;
+      }
+      .stat-value {
+        font-size: 1.4rem;
+      }
+      .col-span-4, .col-span-3, .col-span-2, .col-span-6, .col-span-10, .col-span-12 {
+        grid-column: span 12;
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .search-wrap {
+        min-width: 100%;
+        max-width: none;
+      }
+      .toolbar {
+        padding: 12px;
+      }
+      .toolbar-group {
+        width: 100%;
+      }
+      .toolbar .select {
+        flex: 1;
+      }
+      .login-card {
+        padding: 26px 18px 20px;
+      }
+      .btn-hide-xs-label span {
+        display: none;
+      }
+      .toast-container {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Screen -->
+  <main id="loginView" class="login-view" aria-label="تسجيل دخول الإدارة">
+    <section class="login-card">
+      <div class="brand-lockup">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5L4.5 5.8v5.7c0 5 3.2 9.4 7.5 10.9 4.3-1.5 7.5-5.9 7.5-10.9V5.8L12 2.5z"/>
+            <path d="M9.5 12.2l1.8 1.8 3.6-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="login-title">لوحة الإدارة — فاتورتك AI</h1>
+          <p class="login-subtitle">إدارة التراخيص ومراقبة السجلات بأمان</p>
+        </div>
+      </div>
+
+      <div id="apiUrlWarning" class="alert alert-warn" role="alert" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+        </svg>
+        <div class="alert-content">
+          <strong>تنبيه إعداد:</strong> الثابت <bdi dir="ltr">API_URL</bdi> لا يزال على القيمة الافتراضية (<bdi dir="ltr">REPLACE_WITH_YOUR_APPS_SCRIPT_EXEC_URL</bdi>). حدّثه برابط نشر <bdi dir="ltr">Google Apps Script</bdi> قبل تسجيل الدخول.
+        </div>
+      </div>
+
+      <div id="loginError" class="alert alert-err" role="alert" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v4m0 4h.01"/>
+        </svg>
+        <div id="loginErrorText" class="alert-content"></div>
+      </div>
+
+      <form id="loginForm" class="login-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label class="label" for="pinInput">رمز الأدمن (<bdi dir="ltr">PIN</bdi>)</label>
+          <div class="password-wrap">
+            <input
+              id="pinInput"
+              class="input input-ltr"
+              type="password"
+              name="admin-pin"
+              autocomplete="new-password"
+              spellcheck="false"
+              placeholder="أدخل رمز الأدمن"
+              required
+            >
+            <button
+              id="togglePinBtn"
+              type="button"
+              class="icon-btn password-toggle"
+              aria-label="إظهار رمز الأدمن"
+              aria-pressed="false"
+            >
+              <svg id="eyeOpenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
+                <circle cx="12" cy="12" r="2.8"/>
+              </svg>
+              <svg id="eyeOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M17.9 17.9A10.6 10.6 0 0 1 12 19.5c-6 0-9.5-7.5-9.5-7.5a16.8 16.8 0 0 1 4.2-5.1M9.9 5.7A10 10 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-2.5 3.6M14.1 14.1a3 3 0 0 1-4.2-4.2"/>
+                <path d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <span>دخول</span>
+        </button>
+      </form>
+
+      <button id="installLoginBtn" type="button" class="btn btn-gold-outline" data-pwa-install style="width: 100%;" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        <span>تثبيت لوحة التحكم</span>
+      </button>
+
+      <div class="login-footer">
+        <span>الجلسة تُحفظ في الذاكرة فقط</span>
+        <a href="./index.html">العودة للتطبيق ←</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Authenticated App Shell -->
+  <div id="appShell" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <div class="topbar-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.5L4.5 5.8v5.7c0 5 3.2 9.4 7.5 10.9 4.3-1.5 7.5-5.9 7.5-10.9V5.8L12 2.5z"/>
+              <path d="M9.5 12.2l1.8 1.8 3.6-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="topbar-title">لوحة الإدارة — فاتورتك AI</h1>
+            <div id="serverSyncMeta" class="topbar-meta">متصل بالذاكرة المؤقتة الآمنة</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="sessionTimerBox" class="session-timer" aria-live="off" title="الوقت المتبقي لانتهاء الجلسة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3.5 2"/>
+            </svg>
+            <span class="hint">الجلسة:</span>
+            <bdi id="sessionCountdown" dir="ltr" class="tabular">--:--</bdi>
+          </div>
+
+          <button id="installTopbarBtn" type="button" class="btn btn-gold-outline btn-sm" data-pwa-install hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+            <span>تثبيت لوحة التحكم</span>
+          </button>
+
+          <a href="./index.html" class="btn btn-gold-outline btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5m6 6l-6-6 6-6"/>
+            </svg>
+            <span>العودة للتطبيق</span>
+          </a>
+
+          <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <path d="M16 17l5-5-5-5"/>
+              <path d="M21 12H9"/>
+            </svg>
+            <span>خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Tabs (Event Delegation) -->
+      <nav id="tabsBar" class="tabs-bar" role="tablist" aria-label="أقسام لوحة الإدارة">
+        <button
+          id="tabLicenses"
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelLicenses"
+          data-tab="licenses"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+          <span>التراخيص</span>
+          <span id="tabLicensesCount" class="tab-count">0</span>
+        </button>
+
+        <button
+          id="tabLogs"
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelLogs"
+          data-tab="logs"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span>السجلات (<bdi dir="ltr">Logs</bdi>)</span>
+          <span id="tabLogsCount" class="tab-count">0</span>
+        </button>
+      </nav>
+
+      <!-- Licenses Panel -->
+      <section id="panelLicenses" class="panel" role="tabpanel" aria-labelledby="tabLicenses">
+        <!-- Stats -->
+        <div class="stats-grid" aria-label="إحصائيات التراخيص">
+          <article class="stat-card accent-gold">
+            <div class="stat-label">إجمالي التراخيص</div>
+            <div id="statTotal" class="stat-value">0</div>
+            <div class="stat-sub">كافة المفاتيح المسجلة</div>
+          </article>
+          <article class="stat-card accent-ok">
+            <div class="stat-label">التراخيص النشطة</div>
+            <div id="statActive" class="stat-value">0</div>
+            <div class="stat-sub">صالحة وقابلة للاستخدام</div>
+          </article>
+          <article class="stat-card accent-err">
+            <div class="stat-label">الموقوفة / المنتهية</div>
+            <div id="statInactive" class="stat-value">0</div>
+            <div id="statInactiveSub" class="stat-sub">0 موقوف · 0 منتهي</div>
+          </article>
+          <article class="stat-card accent-info">
+            <div class="stat-label">إجمالي الاستهلاك</div>
+            <div id="statUsage" class="stat-value">0</div>
+            <div id="statUsageSub" class="stat-sub">من أصل 0 رصيد متاح</div>
+          </article>
+        </div>
+
+        <!-- Create License Form -->
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v8M8 12h8"/>
+              </svg>
+              <span>إنشاء ترخيص جديد</span>
+            </h2>
+            <span class="hint">يُولّد الكود عشوائياً بتشفير المتصفح الآمن (<bdi dir="ltr">CSPRNG</bdi>)</span>
+          </div>
+          <div class="card-body">
+            <form id="createLicenseForm" autocomplete="off" novalidate>
+              <div class="create-grid">
+                <div class="field col-span-4">
+                  <label class="label" for="newLicenseKey">
+                    <span>مفتاح الترخيص (<bdi dir="ltr">licenseKey</bdi>)</span>
+                  </label>
+                  <div class="input-group">
+                    <input
+                      id="newLicenseKey"
+                      class="input input-ltr"
+                      type="text"
+                      maxlength="64"
+                      placeholder="FTR-XXXX-XXXX-XXXX-XXXX"
+                      required
+                    >
+                    <button id="generateKeyBtn" type="button" class="btn btn-gold-outline" title="توليد كود عشوائي آمن">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.7 9.7 0 0 0-6.7 2.7L3 8"/>
+                        <path d="M3 3v5h5"/>
+                        <path d="M3 12a9 9 0 0 0 9 9 9.7 9.7 0 0 0 6.7-2.7L21 16"/>
+                        <path d="M16 16h5v5"/>
+                      </svg>
+                      <span>توليد</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="field col-span-2">
+                  <label class="label" for="newPlan">الخطة (<bdi dir="ltr">plan</bdi>)</label>
+                  <select id="newPlan" class="select">
+                    <option value="trial">تجريبية (trial)</option>
+                    <option value="basic">أساسية (basic)</option>
+                    <option value="pro" selected>احترافية (pro)</option>
+                    <option value="enterprise">مؤسسات (enterprise)</option>
+                  </select>
+                </div>
+
+                <div class="field col-span-2">
+                  <label class="label" for="newMaxQuota">الحد الأقصى للرصيد</label>
+                  <input
+                    id="newMaxQuota"
+                    class="input input-ltr tabular"
+                    type="number"
+                    min="0"
+                    max="10000000"
+                    step="1"
+                    value="100"
+                    required
+                  >
+                </div>
+
+                <div class="field col-span-4">
+                  <label class="label" for="newExpiresAt">
+                    <span>تاريخ الانتهاء</span>
+                    <span class="hint">اختياري</span>
+                  </label>
+                  <input id="newExpiresAt" class="input input-ltr" type="date">
+                </div>
+
+                <div class="field col-span-10">
+                  <label class="label" for="newNotes">ملاحظات (اسم العميل أو رقم الطلب)</label>
+                  <input id="newNotes" class="input" type="text" maxlength="500" placeholder="مثال: شركة النور — اشتراك سنوي">
+                </div>
+
+                <div class="field col-span-2">
+                  <button id="createSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%; min-height: 42px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    <span>إنشاء</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </article>
+
+        <!-- Licenses Table Card -->
+        <article class="card">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input id="licenseSearch" class="input" type="search" placeholder="بحث بالمفتاح، الجهاز، الخطة، أو الملاحظات...">
+              </div>
+
+              <select id="licenseStatusFilter" class="select" aria-label="تصفية التراخيص حسب الحالة">
+                <option value="all">كل الحالات</option>
+                <option value="active">نشط</option>
+                <option value="suspended">موقوف</option>
+                <option value="expired">منتهي</option>
+              </select>
+            </div>
+
+            <div class="toolbar-group">
+              <button id="refreshLicensesBtn" type="button" class="btn btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.7 9.7 0 0 0-6.7 2.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.7 9.7 0 0 0 6.7-2.7L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+                <span>تحديث</span>
+              </button>
+
+              <button id="exportLicensesBtn" type="button" class="btn btn-gold-outline btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <path d="M7 10l5 5 5-5"/>
+                  <path d="M12 15V3"/>
+                </svg>
+                <span>تصدير CSV آمن</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table aria-label="جدول التراخيص">
+              <thead>
+                <tr>
+                  <th>مفتاح الترخيص</th>
+                  <th>الحالة</th>
+                  <th>الخطة</th>
+                  <th>الاستهلاك / الرصيد</th>
+                  <th>الجهاز المرتبط</th>
+                  <th>تاريخ الانتهاء</th>
+                  <th>ملاحظات</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="licensesTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="licensesSummaryText">جارٍ التجهيز...</span>
+            <span class="hint">النسخ والتصدير محميان ضد حقن الصيغ وهجمات XSS</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Logs Panel -->
+      <section id="panelLogs" class="panel" role="tabpanel" aria-labelledby="tabLogs" hidden>
+        <article class="card">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="M20 20l-3.5-3.5"/>
+                </svg>
+                <input id="logsSearch" class="input" type="search" placeholder="بحث في الإجراء، الكود، الترخيص، أو التفاصيل...">
+              </div>
+
+              <select id="logsStatusFilter" class="select" aria-label="تصفية السجلات حسب النتيجة">
+                <option value="all">كل النتائج</option>
+                <option value="ok">ناجح (ok)</option>
+                <option value="error">خطأ (error)</option>
+              </select>
+
+              <select id="logsLimitSelect" class="select" aria-label="عدد السجلات المطلوبة">
+                <option value="50" selected>آخر 50 سجل</option>
+                <option value="100">آخر 100 سجل</option>
+                <option value="200">آخر 200 سجل</option>
+              </select>
+            </div>
+
+            <div class="toolbar-group">
+              <button id="refreshLogsBtn" type="button" class="btn btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.7 9.7 0 0 0-6.7 2.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.7 9.7 0 0 0 6.7-2.7L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+                <span>تحديث</span>
+              </button>
+
+              <button id="exportLogsBtn" type="button" class="btn btn-gold-outline btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <path d="M7 10l5 5 5-5"/>
+                  <path d="M12 15V3"/>
+                </svg>
+                <span>تصدير CSV آمن</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table aria-label="جدول السجلات">
+              <thead>
+                <tr>
+                  <th>الوقت</th>
+                  <th>الحالة</th>
+                  <th>الإجراء</th>
+                  <th>الكود</th>
+                  <th>الترخيص</th>
+                  <th>الجهاز</th>
+                  <th>التفاصيل / الخطأ</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="logsSummaryText">لم تُحمّل السجلات بعد</span>
+            <span class="hint">يتم عرض السجلات عبر <bdi dir="ltr">textContent</bdi> فقط دون تنفيذ أي وسوم</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      فاتورتك AI — لوحة إدارة مستقلة بالكامل · التوكن في الذاكرة (<bdi dir="ltr">RAM</bdi>) فقط ويُمسح فور إغلاق الصفحة أو انتهاء الجلسة
+    </footer>
+  </div>
+
+  <!-- Edit License Modal -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="editModalTitle" class="modal-title">تعديل الترخيص</h3>
+        <button id="closeEditModalBtn" type="button" class="icon-btn" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form id="editLicenseForm" autocomplete="off" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label class="label">مفتاح الترخيص (<bdi dir="ltr">licenseKey</bdi>)</label>
+            <div class="input" style="background: #141414; color: var(--gold-hover); display: flex; align-items: center;">
+              <bdi id="editKeyDisplay" dir="ltr"></bdi>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="label" for="editStatus">الحالة</label>
+              <select id="editStatus" class="select">
+                <option value="active">نشط (active)</option>
+                <option value="suspended">موقوف (suspended)</option>
+                <option value="expired">منتهي (expired)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label" for="editPlan">الخطة (<bdi dir="ltr">plan</bdi>)</label>
+              <select id="editPlan" class="select">
+                <option value="trial">تجريبية (trial)</option>
+                <option value="basic">أساسية (basic)</option>
+                <option value="pro">احترافية (pro)</option>
+                <option value="enterprise">مؤسسات (enterprise)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label class="label" for="editMaxQuota">الحد الأقصى للرصيد</label>
+              <input id="editMaxQuota" class="input input-ltr tabular" type="number" min="0" max="10000000" step="1" required>
+            </div>
+
+            <div class="field">
+              <label class="label" for="editExpiresAt">تاريخ الانتهاء</label>
+              <input id="editExpiresAt" class="input input-ltr" type="date">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="editNotes">الملاحظات</label>
+            <textarea id="editNotes" class="textarea" maxlength="500" placeholder="أدخل ملاحظات إضافية..."></textarea>
+          </div>
+
+          <label class="checkbox-row" for="editResetDevice">
+            <input id="editResetDevice" type="checkbox">
+            <span>فك ارتباط الجهاز الحالي (<bdi dir="ltr">resetDeviceId</bdi>) عند الحفظ</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelEditBtn" type="button" class="btn">إلغاء</button>
+          <button id="saveEditBtn" type="submit" class="btn btn-primary">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle" class="modal-title">تأكيد الإجراء</h3>
+        <button id="closeConfirmModalBtn" type="button" class="icon-btn" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin: 0; color: var(--text-secondary); line-height: 1.65;"></p>
+        <div id="confirmKeyWrap" class="input" style="background: #141414; color: var(--gold-hover); display: flex; align-items: center;" hidden>
+          <bdi id="confirmKeyDisplay" dir="ltr"></bdi>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelConfirmBtn" type="button" class="btn">إلغاء</button>
+        <button id="acceptConfirmBtn" type="button" class="btn btn-primary">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Install Instructions Modal -->
+  <div id="iosInstallModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="iosInstallModalTitle" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="iosInstallModalTitle" class="modal-title">تثبيت لوحة التحكم على آيفون / آيباد</h3>
+        <button id="closeIosInstallModalBtn" type="button" class="icon-btn" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" style="color: var(--text-secondary); line-height: 1.75;">
+        <p style="margin: 0;">لتثبيت لوحة الإدارة كتطبيق مستقل منفصل عن التطبيق الرئيسي:</p>
+        <ol style="margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--text);">
+          <li>افتح هذه الصفحة في متصفح <bdi dir="ltr">Safari</bdi>.</li>
+          <li>اضغط على أيقونة <strong>المشاركة</strong> في شريط المتصفح السفلي.</li>
+          <li>اختر <strong>إضافة إلى الشاشة الرئيسية</strong> (<bdi dir="ltr">Add to Home Screen</bdi>).</li>
+          <li>اضغط على <strong>إضافة</strong> في الزاوية العلوية لتعمل اللوحة بدون شريط المتصفح.</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button id="doneIosInstallBtn" type="button" class="btn btn-primary">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * الإعداد المجمّد للتكامل مع Google Apps Script (Code.gs)
+       * ===================================================================== */
+      const API_URL = 'https://script.google.com/macros/s/AKfycbzwpcMtSYsLu-y9pL9V-tASdQ2gnxAQAw72d6HYXwThG6zrIvhywE5F-NMnoUKDPGG65g/exec';
+      const DEFAULT_API_PLACEHOLDER = 'REPLACE_WITH_YOUR_APPS_SCRIPT_EXEC_URL';
+      const ALLOWED_HOSTS = new Set(['script.google.com', 'script.googleusercontent.com']);
+      const REQUEST_TIMEOUT_MS = 25000;
+      const FALLBACK_SESSION_MS = 30 * 60 * 1000;
+
+      /* =====================================================================
+       * حالة الجلسة في الذاكرة فقط (RAM) — ممنوع التخزين الدائم نهائياً
+       * ===================================================================== */
+      let adminToken = null;
+      let sessionExpiresAtMs = 0;
+      let serverTimeOffsetMs = 0;
+      let sessionIntervalId = null;
+
+      let activeTab = 'licenses';
+      let licensesData = [];
+      let logsData = [];
+      let logsLoadedOnce = false;
+      let editingLicenseKey = null;
+      let pendingConfirmAction = null;
+      let lastErrorToastAt = 0;
+      let deferredInstallPrompt = null;
+
+      /* =====================================================================
+       * مراجع عناصر DOM
+       * ===================================================================== */
+      const el = {
+        loginView: document.getElementById('loginView'),
+        appShell: document.getElementById('appShell'),
+        apiUrlWarning: document.getElementById('apiUrlWarning'),
+        loginError: document.getElementById('loginError'),
+        loginErrorText: document.getElementById('loginErrorText'),
+        loginForm: document.getElementById('loginForm'),
+        pinInput: document.getElementById('pinInput'),
+        togglePinBtn: document.getElementById('togglePinBtn'),
+        eyeOpenIcon: document.getElementById('eyeOpenIcon'),
+        eyeOffIcon: document.getElementById('eyeOffIcon'),
+        loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+
+        serverSyncMeta: document.getElementById('serverSyncMeta'),
+        sessionTimerBox: document.getElementById('sessionTimerBox'),
+        sessionCountdown: document.getElementById('sessionCountdown'),
+        logoutBtn: document.getElementById('logoutBtn'),
+
+        tabsBar: document.getElementById('tabsBar'),
+        tabLicenses: document.getElementById('tabLicenses'),
+        tabLogs: document.getElementById('tabLogs'),
+        tabLicensesCount: document.getElementById('tabLicensesCount'),
+        tabLogsCount: document.getElementById('tabLogsCount'),
+        panelLicenses: document.getElementById('panelLicenses'),
+        panelLogs: document.getElementById('panelLogs'),
+
+        statTotal: document.getElementById('statTotal'),
+        statActive: document.getElementById('statActive'),
+        statInactive: document.getElementById('statInactive'),
+        statInactiveSub: document.getElementById('statInactiveSub'),
+        statUsage: document.getElementById('statUsage'),
+        statUsageSub: document.getElementById('statUsageSub'),
+
+        createLicenseForm: document.getElementById('createLicenseForm'),
+        newLicenseKey: document.getElementById('newLicenseKey'),
+        generateKeyBtn: document.getElementById('generateKeyBtn'),
+        newPlan: document.getElementById('newPlan'),
+        newMaxQuota: document.getElementById('newMaxQuota'),
+        newExpiresAt: document.getElementById('newExpiresAt'),
+        newNotes: document.getElementById('newNotes'),
+        createSubmitBtn: document.getElementById('createSubmitBtn'),
+
+        licenseSearch: document.getElementById('licenseSearch'),
+        licenseStatusFilter: document.getElementById('licenseStatusFilter'),
+        refreshLicensesBtn: document.getElementById('refreshLicensesBtn'),
+        exportLicensesBtn: document.getElementById('exportLicensesBtn'),
+        licensesTableBody: document.getElementById('licensesTableBody'),
+        licensesSummaryText: document.getElementById('licensesSummaryText'),
+
+        logsSearch: document.getElementById('logsSearch'),
+        logsStatusFilter: document.getElementById('logsStatusFilter'),
+        logsLimitSelect: document.getElementById('logsLimitSelect'),
+        refreshLogsBtn: document.getElementById('refreshLogsBtn'),
+        exportLogsBtn: document.getElementById('exportLogsBtn'),
+        logsTableBody: document.getElementById('logsTableBody'),
+        logsSummaryText: document.getElementById('logsSummaryText'),
+
+        editModal: document.getElementById('editModal'),
+        closeEditModalBtn: document.getElementById('closeEditModalBtn'),
+        editLicenseForm: document.getElementById('editLicenseForm'),
+        editKeyDisplay: document.getElementById('editKeyDisplay'),
+        editStatus: document.getElementById('editStatus'),
+        editPlan: document.getElementById('editPlan'),
+        editMaxQuota: document.getElementById('editMaxQuota'),
+        editExpiresAt: document.getElementById('editExpiresAt'),
+        editNotes: document.getElementById('editNotes'),
+        editResetDevice: document.getElementById('editResetDevice'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        saveEditBtn: document.getElementById('saveEditBtn'),
+
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        confirmKeyWrap: document.getElementById('confirmKeyWrap'),
+        confirmKeyDisplay: document.getElementById('confirmKeyDisplay'),
+        closeConfirmModalBtn: document.getElementById('closeConfirmModalBtn'),
+        cancelConfirmBtn: document.getElementById('cancelConfirmBtn'),
+        acceptConfirmBtn: document.getElementById('acceptConfirmBtn'),
+
+        installLoginBtn: document.getElementById('installLoginBtn'),
+        installTopbarBtn: document.getElementById('installTopbarBtn'),
+        iosInstallModal: document.getElementById('iosInstallModal'),
+        closeIosInstallModalBtn: document.getElementById('closeIosInstallModalBtn'),
+        doneIosInstallBtn: document.getElementById('doneIosInstallBtn'),
+
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      /* =====================================================================
+       * أدوات مساعدة آمنة (DOM فقط، صفر innerHTML)
+       * ===================================================================== */
+      function clearNode(node) {
+        if (!node) return;
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function createSvgIcon(paths, size) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        if (size) {
+          svg.setAttribute('width', String(size));
+          svg.setAttribute('height', String(size));
+        }
+        for (let i = 0; i < paths.length; i += 1) {
+          const p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', paths[i]);
+          svg.appendChild(p);
+        }
+        return svg;
+      }
+
+      const ICONS = {
+        copy: ['M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z', 'M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1'],
+        edit: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
+        power: ['M18.4 6.6a9 9 0 1 1-12.8 0', 'M12 2v10'],
+        unlink: ['M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5', 'M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5', 'M3 3l18 18']
+      };
+
+      function showToast(message, type) {
+        const safeType = type === 'ok' || type === 'err' || type === 'warn' ? type : 'info';
+        const toast = document.createElement('div');
+        toast.className = 'toast toast-' + safeType;
+        toast.setAttribute('role', safeType === 'err' ? 'alert' : 'status');
+
+        const msg = document.createElement('div');
+        msg.className = 'toast-msg';
+        msg.textContent = String(message || '');
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'toast-close';
+        closeBtn.setAttribute('aria-label', 'إغلاق الإشعار');
+        closeBtn.textContent = '×';
+
+        let timerId = null;
+        const remove = function () {
+          if (timerId !== null) {
+            clearTimeout(timerId);
+            timerId = null;
+          }
+          if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+          }
+        };
+
+        closeBtn.addEventListener('click', remove);
+        toast.appendChild(msg);
+        toast.appendChild(closeBtn);
+        el.toastContainer.appendChild(toast);
+
+        // حد أقصى 4 إشعارات في الشاشة لمنع ازدحام DOM
+        while (el.toastContainer.children.length > 4) {
+          el.toastContainer.removeChild(el.toastContainer.firstChild);
+        }
+
+        timerId = setTimeout(remove, safeType === 'err' ? 6500 : 4200);
+      }
+
+      const buttonOrigNodes = new WeakMap();
+
+      function setButtonBusy(btn, busy, busyLabel) {
+        if (!btn) return;
+        if (busy) {
+          if (!buttonOrigNodes.has(btn)) {
+            buttonOrigNodes.set(btn, Array.from(btn.childNodes));
+          }
+          btn.disabled = true;
+          clearNode(btn);
+          const spinner = document.createElement('span');
+          spinner.className = 'spinner';
+          spinner.setAttribute('aria-hidden', 'true');
+          const txt = document.createElement('span');
+          txt.textContent = busyLabel || 'جارٍ التنفيذ...';
+          btn.appendChild(spinner);
+          btn.appendChild(txt);
+        } else {
+          btn.disabled = false;
+          const saved = buttonOrigNodes.get(btn);
+          if (saved) {
+            clearNode(btn);
+            for (let i = 0; i < saved.length; i += 1) {
+              btn.appendChild(saved[i]);
+            }
+            buttonOrigNodes.delete(btn);
+          }
+        }
+      }
+
+      function makeBdi(text, extraClass) {
+        const bdi = document.createElement('bdi');
+        bdi.setAttribute('dir', 'ltr');
+        if (extraClass) {
+          bdi.className = extraClass;
+        }
+        bdi.textContent = text;
+        return bdi;
+      }
+
+      /* =====================================================================
+       * منع الأخطاء الصامتة والشاشة البيضاء
+       * ===================================================================== */
+      function notifyRuntimeError(err) {
+        const now = Date.now();
+        if (now - lastErrorToastAt < 1800) return;
+        lastErrorToastAt = now;
+        let detail = 'حدث خطأ غير متوقع في الواجهة. تم عزل الخطأ لحماية الجلسة.';
+        if (err && typeof err.message === 'string' && err.message.trim()) {
+          detail = 'خطأ في الواجهة: ' + err.message.trim().slice(0, 140);
+        }
+        showToast(detail, 'err');
+      }
+
+      window.addEventListener('error', function (event) {
+        notifyRuntimeError(event && event.error ? event.error : { message: event && event.message });
+      });
+
+      window.addEventListener('unhandledrejection', function (event) {
+        notifyRuntimeError(event ? event.reason : null);
+      });
+
+      /* =====================================================================
+       * التحقق من رابط الخادم API_URL
+       * ===================================================================== */
+      function isApiConfigured() {
+        if (!API_URL || API_URL === DEFAULT_API_PLACEHOLDER) {
+          return false;
+        }
+        try {
+          const parsed = new URL(API_URL);
+          return parsed.protocol === 'https:' && ALLOWED_HOSTS.has(parsed.hostname.toLowerCase());
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function updateApiWarningUI() {
+        if (!el.apiUrlWarning) return;
+        const configured = isApiConfigured();
+        el.apiUrlWarning.hidden = configured;
+        if (!configured && API_URL !== DEFAULT_API_PLACEHOLDER) {
+          const content = el.apiUrlWarning.querySelector('.alert-content');
+          if (!content) return;
+          clearNode(content);
+          const strong = document.createElement('strong');
+          strong.textContent = 'تحذير أمني: ';
+          content.appendChild(strong);
+          content.appendChild(document.createTextNode('رابط '));
+          content.appendChild(makeBdi('API_URL'));
+          content.appendChild(document.createTextNode(' غير صالح أو خارج نطاقات '));
+          content.appendChild(makeBdi('script.google.com'));
+          content.appendChild(document.createTextNode(' / '));
+          content.appendChild(makeBdi('script.googleusercontent.com'));
+          content.appendChild(document.createTextNode('.'));
+        }
+      }
+
+      /* =====================================================================
+       * إدارة التوكن والعدّاد التنازلي في الذاكرة فقط
+       * ===================================================================== */
+      function stopSessionTimer() {
+        if (sessionIntervalId !== null) {
+          clearInterval(sessionIntervalId);
+          sessionIntervalId = null;
+        }
+      }
+
+      function getNowServerMs() {
+        return Date.now() + serverTimeOffsetMs;
+      }
+
+      function parseDateToMs(value) {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          return value < 1e12 ? value * 1000 : value;
+        }
+        if (typeof value === 'string' && value.trim()) {
+          const trimmed = value.trim();
+          if (/^\d+$/.test(trimmed)) {
+            const num = Number(trimmed);
+            return num < 1e12 ? num * 1000 : num;
+          }
+          const parsed = Date.parse(trimmed);
+          if (Number.isFinite(parsed)) {
+            return parsed;
+          }
+        }
+        return NaN;
+      }
+
+      function clearSessionMemory() {
+        adminToken = null;
+        sessionExpiresAtMs = 0;
+        serverTimeOffsetMs = 0;
+        editingLicenseKey = null;
+        pendingConfirmAction = null;
+        licensesData = [];
+        logsData = [];
+        logsLoadedOnce = false;
+        stopSessionTimer();
+
+        if (el.pinInput) {
+          el.pinInput.value = '';
+        }
+        clearNode(el.licensesTableBody);
+        clearNode(el.logsTableBody);
+        el.sessionCountdown.textContent = '--:--';
+        el.sessionTimerBox.classList.remove('is-low');
+      }
+
+      function showLoginError(message) {
+        if (!message) {
+          el.loginError.hidden = true;
+          el.loginErrorText.textContent = '';
+          return;
+        }
+        el.loginErrorText.textContent = String(message);
+        el.loginError.hidden = false;
+      }
+
+      function forceLogout(reasonMessage, isError) {
+        clearSessionMemory();
+        closeEditModal();
+        closeConfirmModal();
+
+        el.appShell.hidden = true;
+        el.loginView.hidden = false;
+        showLoginError(reasonMessage || '');
+        if (reasonMessage) {
+          showToast(reasonMessage, isError ? 'err' : 'info');
+        }
+        updateApiWarningUI();
+        setTimeout(function () {
+          if (el.pinInput && !el.loginView.hidden) {
+            el.pinInput.focus();
+          }
+        }, 40);
+      }
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hours = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        return hours > 0 ? pad(hours) + ':' + pad(mins) + ':' + pad(secs) : pad(mins) + ':' + pad(secs);
+      }
+
+      function tickSessionCountdown() {
+        if (!adminToken) {
+          stopSessionTimer();
+          return;
+        }
+        const remaining = sessionExpiresAtMs - getNowServerMs();
+        if (remaining <= 0) {
+          forceLogout('انتهت صلاحية جلسة الإدارة تلقائياً وتم مسح التوكن من الذاكرة. يُرجى تسجيل الدخول مجدداً.', true);
+          return;
+        }
+        el.sessionCountdown.textContent = formatCountdown(remaining);
+        if (remaining <= 2 * 60 * 1000) {
+          el.sessionTimerBox.classList.add('is-low');
+        } else {
+          el.sessionTimerBox.classList.remove('is-low');
+        }
+      }
+
+      function startSession(token, expiresAtRaw, serverTimeRaw) {
+        adminToken = token;
+        const serverMs = parseDateToMs(serverTimeRaw);
+        serverTimeOffsetMs = Number.isFinite(serverMs) ? serverMs - Date.now() : 0;
+
+        const parsedExpiry = parseDateToMs(expiresAtRaw);
+        sessionExpiresAtMs = Number.isFinite(parsedExpiry) && parsedExpiry > getNowServerMs()
+          ? parsedExpiry
+          : getNowServerMs() + FALLBACK_SESSION_MS;
+
+        stopSessionTimer();
+        tickSessionCountdown();
+        sessionIntervalId = setInterval(tickSessionCountdown, 1000);
+
+        el.pinInput.value = '';
+        showLoginError('');
+        el.loginView.hidden = true;
+        el.appShell.hidden = false;
+        switchTab('licenses');
+      }
+
+      /* تنظيف الذاكرة والمؤقت عند إغلاق أو مغادرة الصفحة */
+      window.addEventListener('beforeunload', function () {
+        clearSessionMemory();
+      });
+
+      window.addEventListener('pagehide', function () {
+        clearSessionMemory();
+      });
+
+      /* =====================================================================
+       * عميل API الموحّد وفق العقد المجمّد مع Code.gs
+       * ===================================================================== */
+      const AUTH_ERROR_CODES = new Set([
+        'UNAUTHORIZED',
+        'UNAUTHENTICATED',
+        'TOKEN_EXPIRED',
+        'INVALID_TOKEN',
+        'SESSION_EXPIRED',
+        'AUTH_REQUIRED',
+        'FORBIDDEN',
+        'EXPIRED_TOKEN',
+        'BAD_TOKEN'
+      ]);
+
+      function isAuthFailure(code, errorMsg) {
+        const c = String(code || '').trim().toUpperCase();
+        if (AUTH_ERROR_CODES.has(c)) {
+          return true;
+        }
+        const m = String(errorMsg || '').toLowerCase();
+        return (
+          m.indexOf('token expired') !== -1 ||
+          m.indexOf('invalid token') !== -1 ||
+          m.indexOf('session expired') !== -1 ||
+          m.indexOf('unauthorized') !== -1 ||
+          m.indexOf('انتهت صلاحية التوكن') !== -1 ||
+          m.indexOf('انتهت الجلسة') !== -1 ||
+          m.indexOf('غير مصرح') !== -1
+        );
+      }
+
+      function normalizeApiResponse(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          return {
+            ok: false,
+            code: 'INVALID_RESPONSE',
+            data: null,
+            error: 'استجابة الخادم غير مطابقة للهيكل المتوقع.',
+            serverTime: ''
+          };
+        }
+        return {
+          ok: Boolean(raw.ok),
+          code: typeof raw.code === 'string' ? raw.code : '',
+          data: raw.data && typeof raw.data === 'object' ? raw.data : null,
+          error: typeof raw.error === 'string' && raw.error.trim() ? raw.error.trim() : null,
+          serverTime: typeof raw.serverTime === 'string' ? raw.serverTime : ''
+        };
+      }
+
+      async function callApi(action, payload, requireAuth) {
+        if (!isApiConfigured()) {
+          throw new Error('لم يتم ضبط رابط API_URL الصحيح لـ Google Apps Script بعد.');
+        }
+
+        const tokenToSend = requireAuth ? adminToken : null;
+        if (requireAuth && !tokenToSend) {
+          forceLogout('انتهت الجلسة. يُرجى تسجيل الدخول مجدداً.', true);
+          throw new Error('لا يوجد توكن صالح في الذاكرة.');
+        }
+
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timeoutId = controller
+          ? setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS)
+          : null;
+
+        let response;
+        try {
+          // شرط CORS الحرج لـ Google Apps Script: Content-Type: text/plain;charset=utf-8
+          response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: action,
+              payload: payload || {},
+              token: tokenToSend
+            }),
+            cache: 'no-store',
+            credentials: 'omit',
+            redirect: 'follow',
+            signal: controller ? controller.signal : undefined
+          });
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            throw new Error('انتهت مهلة الاتصال بالخادم. تحقّق من الإنترنت وأعد المحاولة.');
+          }
+          throw new Error('تعذّر الاتصال بخادم Google Apps Script. تحقّق من الرابط أو إعدادات النشر.');
+        } finally {
+          if (timeoutId !== null) {
+            clearTimeout(timeoutId);
+          }
+        }
+
+        if (!response.ok) {
+          throw new Error('أعاد الخادم رمز حالة غير متوقع (' + response.status + ').');
+        }
+
+        let parsed;
+        try {
+          const text = await response.text();
+          parsed = JSON.parse(text);
+        } catch (_err) {
+          throw new Error('تعذّر تحليل استجابة الخادم بصيغة JSON صالحة.');
+        }
+
+        const res = normalizeApiResponse(parsed);
+        if (res.serverTime) {
+          const sMs = parseDateToMs(res.serverTime);
+          if (Number.isFinite(sMs)) {
+            serverTimeOffsetMs = sMs - Date.now();
+            el.serverSyncMeta.textContent = 'آخر مزامنة: ' + formatDateTime(res.serverTime);
+          }
+        }
+
+        if (!res.ok && requireAuth && isAuthFailure(res.code, res.error)) {
+          forceLogout(res.error || 'انتهت صلاحية الجلسة أو التوكن غير صالح. يُرجى تسجيل الدخول مجدداً.', true);
+          const authErr = new Error(res.error || 'انتهت صلاحية التوكن.');
+          authErr.isAuth = true;
+          throw authErr;
+        }
+
+        return res;
+      }
+
+      /* =====================================================================
+       * توليد مفتاح ترخيص عشوائي آمن باستخدام crypto.getRandomValues
+       * ===================================================================== */
+      function generateSecureLicenseKey() {
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const alphabetLen = alphabet.length; // 32 (يقسم 256 تماماً دون انحياز)
+        const groups = 4;
+        const groupLen = 4;
+        const totalChars = groups * groupLen;
+        const randomBytes = new Uint8Array(totalChars);
+
+        if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+          throw new Error('المتصفح لا يدعم التوليد العشوائي الآمن crypto.getRandomValues.');
+        }
+        window.crypto.getRandomValues(randomBytes);
+
+        const parts = ['FTR'];
+        let idx = 0;
+        for (let g = 0; g < groups; g += 1) {
+          let chunk = '';
+          for (let c = 0; c < groupLen; c += 1) {
+            chunk += alphabet.charAt(randomBytes[idx] % alphabetLen);
+            idx += 1;
+          }
+          parts.push(chunk);
+        }
+        return parts.join('-');
+      }
+
+      /* =====================================================================
+       * تنسيق التواريخ وتطبيع البيانات القادمة من الخادم
+       * ===================================================================== */
+      function formatDateOnly(raw) {
+        if (!raw) return '—';
+        const str = String(raw).trim();
+        if (!str) return '—';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+          return str;
+        }
+        const ms = parseDateToMs(raw);
+        if (!Number.isFinite(ms)) return str;
+        const d = new Date(ms);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function formatDateInputValue(raw) {
+        if (!raw) return '';
+        const str = String(raw).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+          return str;
+        }
+        const ms = parseDateToMs(raw);
+        if (!Number.isFinite(ms)) return '';
+        const d = new Date(ms);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function formatDateTime(raw) {
+        if (!raw) return '—';
+        const ms = parseDateToMs(raw);
+        if (!Number.isFinite(ms)) return String(raw);
+        const d = new Date(ms);
+        const y = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return y + '-' + mo + '-' + day + ' ' + hh + ':' + mm + ':' + ss;
+      }
+
+      function normalizeLicenseStatus(item) {
+        const raw = String(item.status || '').trim().toLowerCase();
+        if (raw === 'suspended' || raw === 'disabled' || raw === 'revoked' || raw === 'blocked' || raw === 'inactive' || raw === 'موقوف') {
+          return 'suspended';
+        }
+        if (raw === 'expired' || raw === 'منتهي') {
+          return 'expired';
+        }
+        const expMs = parseDateToMs(item.expiresAt);
+        if (Number.isFinite(expMs)) {
+          // اعتبار تاريخ اليوم YYYY-MM-DD صالحاً حتى نهاية اليوم
+          const expStr = String(item.expiresAt || '').trim();
+          const endMs = /^\d{4}-\d{2}-\d{2}$/.test(expStr) ? expMs + (24 * 60 * 60 * 1000 - 1) : expMs;
+          if (endMs < getNowServerMs()) {
+            return 'expired';
+          }
+        }
+        return 'active';
+      }
+
+      function normalizeLicense(raw) {
+        const obj = raw && typeof raw === 'object' ? raw : {};
+        const maxQuotaNum = Number(obj.maxQuota != null ? obj.maxQuota : (obj.quota != null ? obj.quota : 0));
+        const usedQuotaNum = Number(obj.usedQuota != null ? obj.usedQuota : (obj.used != null ? obj.used : (obj.usage != null ? obj.usage : 0)));
+        return {
+          licenseKey: String(obj.licenseKey || obj.key || '').trim(),
+          status: normalizeLicenseStatus(obj),
+          rawStatus: String(obj.status || 'active').trim(),
+          plan: String(obj.plan || 'pro').trim() || 'pro',
+          maxQuota: Number.isFinite(maxQuotaNum) && maxQuotaNum >= 0 ? Math.floor(maxQuotaNum) : 0,
+          usedQuota: Number.isFinite(usedQuotaNum) && usedQuotaNum >= 0 ? Math.floor(usedQuotaNum) : 0,
+          deviceId: obj.deviceId ? String(obj.deviceId).trim() : '',
+          expiresAt: obj.expiresAt ? String(obj.expiresAt).trim() : '',
+          notes: obj.notes ? String(obj.notes).trim() : '',
+          createdAt: obj.createdAt ? String(obj.createdAt).trim() : '',
+          updatedAt: obj.updatedAt ? String(obj.updatedAt).trim() : ''
+        };
+      }
+
+      function normalizeLog(raw) {
+        const obj = raw && typeof raw === 'object' ? raw : {};
+        let isOk = true;
+        if (typeof obj.ok === 'boolean') {
+          isOk = obj.ok;
+        } else if (typeof obj.status === 'string') {
+          const s = obj.status.trim().toLowerCase();
+          isOk = s === 'ok' || s === 'success' || s === 'true';
+        } else if (obj.error && String(obj.error).trim()) {
+          isOk = false;
+        }
+
+        const detailParts = [];
+        if (obj.error && String(obj.error).trim()) detailParts.push(String(obj.error).trim());
+        if (obj.message && String(obj.message).trim()) detailParts.push(String(obj.message).trim());
+        if (obj.details && typeof obj.details === 'string' && obj.details.trim()) {
+          detailParts.push(obj.details.trim());
+        } else if (obj.details && typeof obj.details === 'object') {
+          try {
+            detailParts.push(JSON.stringify(obj.details));
+          } catch (_err) {
+            /* ignore */
+          }
+        }
+        if (obj.notes && String(obj.notes).trim()) detailParts.push(String(obj.notes).trim());
+
+        return {
+          timestamp: String(obj.timestamp || obj.time || obj.createdAt || obj.serverTime || '').trim(),
+          ok: isOk,
+          action: String(obj.action || obj.event || '').trim(),
+          code: String(obj.code || '').trim(),
+          licenseKey: String(obj.licenseKey || obj.key || '').trim(),
+          deviceId: String(obj.deviceId || '').trim(),
+          detail: detailParts.join(' — ')
+        };
+      }
+
+      function planDisplayName(plan) {
+        const p = String(plan || '').toLowerCase();
+        if (p === 'trial') return 'تجريبية';
+        if (p === 'basic') return 'أساسية';
+        if (p === 'pro') return 'احترافية';
+        if (p === 'enterprise') return 'مؤسسات';
+        return plan || '—';
+      }
+
+      function statusMeta(status) {
+        if (status === 'active') return { label: 'نشط', cls: 'badge-ok' };
+        if (status === 'suspended') return { label: 'موقوف', cls: 'badge-err' };
+        if (status === 'expired') return { label: 'منتهي', cls: 'badge-warn' };
+        return { label: status || 'غير معروف', cls: 'badge-neutral' };
+      }
+
+      /* =====================================================================
+       * تصدير CSV آمن مع BOM لـ UTF-8 وحماية ضد Formula Injection
+       * ===================================================================== */
+      function sanitizeCsvCell(value) {
+        const raw = value == null ? '' : String(value);
+        // تسبيق ' لأي خلية نصية تبدأ بـ = أو + أو - أو @ أو \t أو \r (حتى بعد مسافات بادئة)
+        const neutralized = (/^[=+\-@\t\r]/.test(raw) || /^\s+[=+\-@]/.test(raw))
+          ? "'" + raw
+          : raw;
+        return '"' + neutralized.replace(/"/g, '""') + '"';
+      }
+
+      function downloadSafeCsv(filename, headers, rows) {
+        const lines = [];
+        lines.push(headers.map(sanitizeCsvCell).join(','));
+        for (let i = 0; i < rows.length; i += 1) {
+          lines.push(rows[i].map(sanitizeCsvCell).join(','));
+        }
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      function exportLicensesCsv() {
+        const rows = getFilteredLicenses();
+        if (!rows.length) {
+          showToast('لا توجد تراخيص لتصديرها حسب التصفية الحالية.', 'warn');
+          return;
+        }
+        const headers = ['licenseKey', 'status', 'plan', 'usedQuota', 'maxQuota', 'deviceId', 'expiresAt', 'notes', 'createdAt'];
+        const dataRows = rows.map(function (item) {
+          return [
+            item.licenseKey,
+            statusMeta(item.status).label,
+            item.plan,
+            String(item.usedQuota),
+            String(item.maxQuota),
+            item.deviceId,
+            formatDateInputValue(item.expiresAt),
+            item.notes,
+            item.createdAt
+          ];
+        });
+        const stamp = formatDateInputValue(new Date().toISOString()) || 'export';
+        downloadSafeCsv('fatortak-licenses-' + stamp + '.csv', headers, dataRows);
+        showToast('تم تصدير ' + rows.length + ' ترخيص إلى ملف CSV آمن.', 'ok');
+      }
+
+      function exportLogsCsv() {
+        const rows = getFilteredLogs();
+        if (!rows.length) {
+          showToast('لا توجد سجلات لتصديرها حسب التصفية الحالية.', 'warn');
+          return;
+        }
+        const headers = ['timestamp', 'status', 'action', 'code', 'licenseKey', 'deviceId', 'detail'];
+        const dataRows = rows.map(function (log) {
+          return [
+            formatDateTime(log.timestamp),
+            log.ok ? 'ok' : 'error',
+            log.action,
+            log.code,
+            log.licenseKey,
+            log.deviceId,
+            log.detail
+          ];
+        });
+        const stamp = formatDateInputValue(new Date().toISOString()) || 'export';
+        downloadSafeCsv('fatortak-logs-' + stamp + '.csv', headers, dataRows);
+        showToast('تم تصدير ' + rows.length + ' سجل إلى ملف CSV آمن.', 'ok');
+      }
+
+      /* =====================================================================
+       * النسخ إلى الحافظة بأمان
+       * ===================================================================== */
+      async function copyText(text, successMsg) {
+        if (!text) return;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg || 'تم النسخ بنجاح.', 'ok');
+            return;
+          }
+        } catch (_err) {
+          /* fallback below */
+        }
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          temp.style.top = '-9999px';
+          document.body.appendChild(temp);
+          temp.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(temp);
+          if (copied) {
+            showToast(successMsg || 'تم النسخ بنجاح.', 'ok');
+          } else {
+            showToast('تعذّر النسخ تلقائياً. يمكنك تحديد النص ونسخه يدوياً.', 'warn');
+          }
+        } catch (_err2) {
+          showToast('تعذّر النسخ تلقائياً. يمكنك تحديد النص ونسخه يدوياً.', 'warn');
+        }
+      }
+
+      /* =====================================================================
+       * عرض التراخيص والإحصائيات (createElement + textContent فقط)
+       * ===================================================================== */
+      function getFilteredLicenses() {
+        const q = el.licenseSearch.value.trim().toLowerCase();
+        const statusFilter = el.licenseStatusFilter.value;
+        return licensesData.filter(function (item) {
+          if (statusFilter !== 'all' && item.status !== statusFilter) {
+            return false;
+          }
+          if (!q) return true;
+          return (
+            item.licenseKey.toLowerCase().indexOf(q) !== -1 ||
+            item.deviceId.toLowerCase().indexOf(q) !== -1 ||
+            item.plan.toLowerCase().indexOf(q) !== -1 ||
+            planDisplayName(item.plan).toLowerCase().indexOf(q) !== -1 ||
+            item.notes.toLowerCase().indexOf(q) !== -1
+          );
+        });
+      }
+
+      function renderLicenseStats() {
+        let activeCount = 0;
+        let suspendedCount = 0;
+        let expiredCount = 0;
+        let totalUsed = 0;
+        let totalMax = 0;
+
+        for (let i = 0; i < licensesData.length; i += 1) {
+          const item = licensesData[i];
+          if (item.status === 'active') activeCount += 1;
+          else if (item.status === 'suspended') suspendedCount += 1;
+          else if (item.status === 'expired') expiredCount += 1;
+          totalUsed += item.usedQuota;
+          totalMax += item.maxQuota;
+        }
+
+        el.statTotal.textContent = licensesData.length.toLocaleString('en-US');
+        el.statActive.textContent = activeCount.toLocaleString('en-US');
+        el.statInactive.textContent = (suspendedCount + expiredCount).toLocaleString('en-US');
+        el.statInactiveSub.textContent = suspendedCount + ' موقوف · ' + expiredCount + ' منتهي';
+        el.statUsage.textContent = totalUsed.toLocaleString('en-US');
+        el.statUsageSub.textContent = 'من أصل ' + totalMax.toLocaleString('en-US') + ' رصيد متاح';
+        el.tabLicensesCount.textContent = String(licensesData.length);
+      }
+
+      function renderTableMessage(tbody, colSpan, message) {
+        clearNode(tbody);
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = colSpan;
+        td.className = 'table-empty';
+        td.textContent = message;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+
+      function renderLicensesTable() {
+        renderLicenseStats();
+        const rows = getFilteredLicenses();
+        el.licensesSummaryText.textContent = 'عرض ' + rows.length + ' من أصل ' + licensesData.length + ' ترخيص';
+
+        if (!rows.length) {
+          renderTableMessage(
+            el.licensesTableBody,
+            8,
+            licensesData.length === 0 ? 'لا توجد تراخيص مسجلة حالياً.' : 'لا توجد نتائج تطابق معايير البحث أو التصفية.'
+          );
+          return;
+        }
+
+        clearNode(el.licensesTableBody);
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < rows.length; i += 1) {
+          const item = rows[i];
+          const tr = document.createElement('tr');
+
+          // 1. licenseKey
+          const tdKey = document.createElement('td');
+          const keyWrap = document.createElement('div');
+          keyWrap.className = 'key-cell';
+          keyWrap.appendChild(makeBdi(item.licenseKey || '—', 'key-text'));
+
+          if (item.licenseKey) {
+            const copyKeyBtn = document.createElement('button');
+            copyKeyBtn.type = 'button';
+            copyKeyBtn.className = 'icon-btn icon-btn-xs';
+            copyKeyBtn.title = 'نسخ مفتاح الترخيص';
+            copyKeyBtn.setAttribute('aria-label', 'نسخ مفتاح الترخيص');
+            copyKeyBtn.dataset.action = 'copy-key';
+            copyKeyBtn.dataset.key = item.licenseKey;
+            copyKeyBtn.appendChild(createSvgIcon(ICONS.copy, 13));
+            keyWrap.appendChild(copyKeyBtn);
+          }
+          tdKey.appendChild(keyWrap);
+          tr.appendChild(tdKey);
+
+          // 2. status
+          const tdStatus = document.createElement('td');
+          const sm = statusMeta(item.status);
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'badge ' + sm.cls;
+          statusBadge.textContent = sm.label;
+          tdStatus.appendChild(statusBadge);
+          tr.appendChild(tdStatus);
+
+          // 3. plan
+          const tdPlan = document.createElement('td');
+          const planBadge = document.createElement('span');
+          planBadge.className = 'badge badge-plan';
+          planBadge.textContent = planDisplayName(item.plan);
+          tdPlan.appendChild(planBadge);
+          tr.appendChild(tdPlan);
+
+          // 4. quota
+          const tdQuota = document.createElement('td');
+          const qBox = document.createElement('div');
+          qBox.className = 'quota-box';
+          const qNums = document.createElement('div');
+          qNums.className = 'quota-nums';
+          qNums.appendChild(makeBdi(item.usedQuota + ' / ' + item.maxQuota));
+          const track = document.createElement('div');
+          track.className = 'progress-track';
+          const fill = document.createElement('div');
+          const pct = item.maxQuota > 0 ? Math.min(100, Math.round((item.usedQuota / item.maxQuota) * 100)) : (item.usedQuota > 0 ? 100 : 0);
+          fill.className = 'progress-fill' + (pct >= 100 ? ' is-full' : (pct >= 80 ? ' is-high' : ''));
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+          qBox.appendChild(qNums);
+          qBox.appendChild(track);
+          tdQuota.appendChild(qBox);
+          tr.appendChild(tdQuota);
+
+          // 5. deviceId
+          const tdDev = document.createElement('td');
+          if (item.deviceId) {
+            const devWrap = document.createElement('div');
+            devWrap.className = 'key-cell';
+            const devBdi = makeBdi(item.deviceId, 'device-text');
+            devBdi.title = item.deviceId;
+            devWrap.appendChild(devBdi);
+            const copyDevBtn = document.createElement('button');
+            copyDevBtn.type = 'button';
+            copyDevBtn.className = 'icon-btn icon-btn-xs';
+            copyDevBtn.title = 'نسخ معرّف الجهاز';
+            copyDevBtn.setAttribute('aria-label', 'نسخ معرّف الجهاز');
+            copyDevBtn.dataset.action = 'copy-device';
+            copyDevBtn.dataset.device = item.deviceId;
+            copyDevBtn.appendChild(createSvgIcon(ICONS.copy, 13));
+            devWrap.appendChild(copyDevBtn);
+            tdDev.appendChild(devWrap);
+          } else {
+            const emptyDev = document.createElement('span');
+            emptyDev.className = 'muted';
+            emptyDev.textContent = 'غير مرتبط';
+            tdDev.appendChild(emptyDev);
+          }
+          tr.appendChild(tdDev);
+
+          // 6. expiresAt
+          const tdExp = document.createElement('td');
+          if (item.expiresAt) {
+            tdExp.appendChild(makeBdi(formatDateOnly(item.expiresAt), 'tabular'));
+          } else {
+            const inf = document.createElement('span');
+            inf.className = 'muted';
+            inf.textContent = 'غير محدد';
+            tdExp.appendChild(inf);
+          }
+          tr.appendChild(tdExp);
+
+          // 7. notes
+          const tdNotes = document.createElement('td');
+          tdNotes.className = 'notes-cell';
+          tdNotes.textContent = item.notes || '—';
+          tr.appendChild(tdNotes);
+
+          // 8. actions
+          const tdAct = document.createElement('td');
+          const actWrap = document.createElement('div');
+          actWrap.className = 'row-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-sm btn-gold-outline';
+          editBtn.dataset.action = 'edit';
+          editBtn.dataset.key = item.licenseKey;
+          editBtn.title = 'تعديل الرصيد والخطة وتاريخ الانتهاء';
+          editBtn.appendChild(createSvgIcon(ICONS.edit, 14));
+          const editLabel = document.createElement('span');
+          editLabel.textContent = 'تعديل';
+          editBtn.appendChild(editLabel);
+          actWrap.appendChild(editBtn);
+
+          const isActive = item.status === 'active';
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'btn btn-sm ' + (isActive ? 'btn-danger' : 'btn-success');
+          toggleBtn.dataset.action = 'toggle-status';
+          toggleBtn.dataset.key = item.licenseKey;
+          toggleBtn.title = isActive ? 'إيقاف الترخيص' : 'تفعيل الترخيص';
+          toggleBtn.appendChild(createSvgIcon(ICONS.power, 14));
+          const toggleLabel = document.createElement('span');
+          toggleLabel.textContent = isActive ? 'إيقاف' : 'تفعيل';
+          toggleBtn.appendChild(toggleLabel);
+          actWrap.appendChild(toggleBtn);
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'btn btn-sm';
+          resetBtn.dataset.action = 'reset-device';
+          resetBtn.dataset.key = item.licenseKey;
+          resetBtn.disabled = !item.deviceId;
+          resetBtn.title = item.deviceId ? 'فك ارتباط الجهاز الحالي' : 'لا يوجد جهاز مرتبط حالياً';
+          resetBtn.appendChild(createSvgIcon(ICONS.unlink, 14));
+          const resetLabel = document.createElement('span');
+          resetLabel.textContent = 'فك الجهاز';
+          resetBtn.appendChild(resetLabel);
+          actWrap.appendChild(resetBtn);
+
+          tdAct.appendChild(actWrap);
+          tr.appendChild(tdAct);
+          frag.appendChild(tr);
+        }
+
+        el.licensesTableBody.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * عرض السجلات Logs (createElement + textContent فقط)
+       * ===================================================================== */
+      function getFilteredLogs() {
+        const q = el.logsSearch.value.trim().toLowerCase();
+        const statusFilter = el.logsStatusFilter.value;
+        return logsData.filter(function (log) {
+          if (statusFilter === 'ok' && !log.ok) return false;
+          if (statusFilter === 'error' && log.ok) return false;
+          if (!q) return true;
+          return (
+            log.action.toLowerCase().indexOf(q) !== -1 ||
+            log.code.toLowerCase().indexOf(q) !== -1 ||
+            log.licenseKey.toLowerCase().indexOf(q) !== -1 ||
+            log.deviceId.toLowerCase().indexOf(q) !== -1 ||
+            log.detail.toLowerCase().indexOf(q) !== -1
+          );
+        });
+      }
+
+      function renderLogsTable() {
+        el.tabLogsCount.textContent = String(logsData.length);
+        const rows = getFilteredLogs();
+        el.logsSummaryText.textContent = 'عرض ' + rows.length + ' من أصل ' + logsData.length + ' سجل';
+
+        if (!rows.length) {
+          renderTableMessage(
+            el.logsTableBody,
+            7,
+            logsData.length === 0 ? 'لا توجد سجلات متاحة حالياً.' : 'لا توجد سجلات مطابقة للبحث أو التصفية.'
+          );
+          return;
+        }
+
+        clearNode(el.logsTableBody);
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < rows.length; i += 1) {
+          const log = rows[i];
+          const tr = document.createElement('tr');
+
+          // 1. timestamp
+          const tdTime = document.createElement('td');
+          tdTime.style.whiteSpace = 'nowrap';
+          tdTime.appendChild(makeBdi(formatDateTime(log.timestamp), 'tabular muted'));
+          tr.appendChild(tdTime);
+
+          // 2. status
+          const tdStatus = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + (log.ok ? 'badge-ok' : 'badge-err');
+          badge.appendChild(makeBdi(log.ok ? 'ok' : 'error'));
+          tdStatus.appendChild(badge);
+          tr.appendChild(tdStatus);
+
+          // 3. action
+          const tdAction = document.createElement('td');
+          tdAction.appendChild(makeBdi(log.action || '—'));
+          tr.appendChild(tdAction);
+
+          // 4. code
+          const tdCode = document.createElement('td');
+          const codeBadge = document.createElement('span');
+          codeBadge.className = 'badge badge-neutral';
+          codeBadge.appendChild(makeBdi(log.code || '—'));
+          tdCode.appendChild(codeBadge);
+          tr.appendChild(tdCode);
+
+          // 5. licenseKey
+          const tdKey = document.createElement('td');
+          if (log.licenseKey) {
+            tdKey.appendChild(makeBdi(log.licenseKey, 'key-text'));
+          } else {
+            tdKey.textContent = '—';
+            tdKey.className = 'muted';
+          }
+          tr.appendChild(tdKey);
+
+          // 6. deviceId
+          const tdDev = document.createElement('td');
+          if (log.deviceId) {
+            const dbdi = makeBdi(log.deviceId, 'device-text');
+            dbdi.title = log.deviceId;
+            tdDev.appendChild(dbdi);
+          } else {
+            tdDev.textContent = '—';
+            tdDev.className = 'muted';
+          }
+          tr.appendChild(tdDev);
+
+          // 7. detail
+          const tdDetail = document.createElement('td');
+          tdDetail.className = 'log-detail-cell';
+          tdDetail.textContent = log.detail || '—';
+          tr.appendChild(tdDetail);
+
+          frag.appendChild(tr);
+        }
+
+        el.logsTableBody.appendChild(frag);
+      }
+
+      /* =====================================================================
+       * عمليات الخادم
+       * ===================================================================== */
+      async function fetchLicenses(silent) {
+        if (!silent) {
+          setButtonBusy(el.refreshLicensesBtn, true, 'جارٍ التحديث...');
+        }
+        try {
+          const res = await callApi('admin_list_licenses', {}, true);
+          if (!res.ok) {
+            showToast(res.error || 'تعذّر جلب قائمة التراخيص.', 'err');
+            if (!licensesData.length) {
+              renderTableMessage(el.licensesTableBody, 8, res.error || 'تعذّر تحميل التراخيص.');
+            }
+            return;
+          }
+          const rawList = Array.isArray(res.data)
+            ? res.data
+            : (res.data && Array.isArray(res.data.licenses)
+              ? res.data.licenses
+              : (res.data && Array.isArray(res.data.items) ? res.data.items : []));
+
+          licensesData = rawList.map(normalizeLicense).filter(function (item) {
+            return Boolean(item.licenseKey);
+          });
+          renderLicensesTable();
+          if (!silent) {
+            showToast('تم تحديث التراخيص (' + licensesData.length + ').', 'ok');
+          }
+        } catch (err) {
+          if (!err || !err.isAuth) {
+            showToast(err && err.message ? err.message : 'فشل الاتصال بالخادم.', 'err');
+            if (!licensesData.length) {
+              renderTableMessage(el.licensesTableBody, 8, 'تعذّر الاتصال بالخادم لتحميل التراخيص.');
+            }
+          }
+        } finally {
+          if (!silent) {
+            setButtonBusy(el.refreshLicensesBtn, false);
+          }
+        }
+      }
+
+      async function fetchLogs(silent) {
+        const limitVal = parseInt(el.logsLimitSelect.value, 10);
+        const safeLimit = limitVal === 100 || limitVal === 200 ? limitVal : 50;
+
+        if (!silent) {
+          setButtonBusy(el.refreshLogsBtn, true, 'جارٍ التحديث...');
+        }
+        try {
+          const res = await callApi('admin_get_logs', { limit: safeLimit }, true);
+          if (!res.ok) {
+            showToast(res.error || 'تعذّر جلب السجلات.', 'err');
+            if (!logsData.length) {
+              renderTableMessage(el.logsTableBody, 7, res.error || 'تعذّر تحميل السجلات.');
+            }
+            return;
+          }
+          const rawList = Array.isArray(res.data)
+            ? res.data
+            : (res.data && Array.isArray(res.data.logs)
+              ? res.data.logs
+              : (res.data && Array.isArray(res.data.items) ? res.data.items : []));
+
+          logsData = rawList.map(normalizeLog);
+          logsLoadedOnce = true;
+          renderLogsTable();
+          if (!silent) {
+            showToast('تم تحديث السجلات (' + logsData.length + ').', 'ok');
+          }
+        } catch (err) {
+          if (!err || !err.isAuth) {
+            showToast(err && err.message ? err.message : 'فشل جلب السجلات.', 'err');
+            if (!logsData.length) {
+              renderTableMessage(el.logsTableBody, 7, 'تعذّر الاتصال بالخادم لتحميل السجلات.');
+            }
+          }
+        } finally {
+          if (!silent) {
+            setButtonBusy(el.refreshLogsBtn, false);
+          }
+        }
+      }
+
+      async function updateLicenseRecord(payload, triggerBtn, successMsg) {
+        if (triggerBtn) {
+          setButtonBusy(triggerBtn, true, 'جارٍ الحفظ...');
+        }
+        try {
+          const res = await callApi('admin_update_license', payload, true);
+          if (!res.ok) {
+            showToast(res.error || 'تعذّر تحديث الترخيص.', 'err');
+            return false;
+          }
+          showToast(successMsg || 'تم تحديث الترخيص بنجاح.', 'ok');
+          await fetchLicenses(true);
+          return true;
+        } catch (err) {
+          if (!err || !err.isAuth) {
+            showToast(err && err.message ? err.message : 'حدث خطأ أثناء تحديث الترخيص.', 'err');
+          }
+          return false;
+        } finally {
+          if (triggerBtn) {
+            setButtonBusy(triggerBtn, false);
+          }
+        }
+      }
+
+      /* =====================================================================
+       * التبويبات (Event Delegation)
+       * ===================================================================== */
+      function switchTab(tabName) {
+        activeTab = tabName === 'logs' ? 'logs' : 'licenses';
+        const isLic = activeTab === 'licenses';
+
+        el.tabLicenses.setAttribute('aria-selected', isLic ? 'true' : 'false');
+        el.tabLogs.setAttribute('aria-selected', isLic ? 'false' : 'true');
+        el.panelLicenses.hidden = !isLic;
+        el.panelLogs.hidden = isLic;
+
+        if (isLic && licensesData.length === 0 && adminToken) {
+          renderTableMessage(el.licensesTableBody, 8, 'جارٍ تحميل التراخيص...');
+          fetchLicenses(true);
+        } else if (!isLic && !logsLoadedOnce && adminToken) {
+          renderTableMessage(el.logsTableBody, 7, 'جارٍ تحميل السجلات...');
+          fetchLogs(true);
+        }
+      }
+
+      el.tabsBar.addEventListener('click', function (event) {
+        const btn = event.target.closest('button[data-tab]');
+        if (!btn || !el.tabsBar.contains(btn)) return;
+        const targetTab = btn.dataset.tab;
+        if (targetTab && targetTab !== activeTab) {
+          switchTab(targetTab);
+        }
+      });
+
+      /* =====================================================================
+       * النوافذ المنبثقة (التعديل والتأكيد)
+       * ===================================================================== */
+      function findLicenseByKey(key) {
+        for (let i = 0; i < licensesData.length; i += 1) {
+          if (licensesData[i].licenseKey === key) {
+            return licensesData[i];
+          }
+        }
+        return null;
+      }
+
+      function ensurePlanOption(selectEl, value) {
+        const safeVal = String(value || '').trim();
+        if (!safeVal) return;
+        for (let i = 0; i < selectEl.options.length; i += 1) {
+          if (selectEl.options[i].value === safeVal) {
+            selectEl.value = safeVal;
+            return;
+          }
+        }
+        const opt = document.createElement('option');
+        opt.value = safeVal;
+        opt.textContent = safeVal;
+        selectEl.appendChild(opt);
+        selectEl.value = safeVal;
+      }
+
+      function openEditModal(item) {
+        editingLicenseKey = item.licenseKey;
+        el.editKeyDisplay.textContent = item.licenseKey;
+        el.editStatus.value = item.status === 'suspended' ? 'suspended' : (item.status === 'expired' ? 'expired' : 'active');
+        ensurePlanOption(el.editPlan, item.plan || 'pro');
+        el.editMaxQuota.value = String(item.maxQuota);
+        el.editExpiresAt.value = formatDateInputValue(item.expiresAt);
+        el.editNotes.value = item.notes || '';
+        el.editResetDevice.checked = false;
+        el.editModal.hidden = false;
+        el.editMaxQuota.focus();
+      }
+
+      function closeEditModal() {
+        editingLicenseKey = null;
+        el.editModal.hidden = true;
+      }
+
+      function openConfirmModal(opts) {
+        el.confirmModalTitle.textContent = opts.title || 'تأكيد الإجراء';
+        el.confirmModalMessage.textContent = opts.message || '';
+        if (opts.licenseKey) {
+          el.confirmKeyDisplay.textContent = opts.licenseKey;
+          el.confirmKeyWrap.hidden = false;
+        } else {
+          el.confirmKeyDisplay.textContent = '';
+          el.confirmKeyWrap.hidden = true;
+        }
+        el.acceptConfirmBtn.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+        el.acceptConfirmBtn.textContent = opts.confirmLabel || 'تأكيد';
+        pendingConfirmAction = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
+        el.confirmModal.hidden = false;
+        el.acceptConfirmBtn.focus();
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmAction = null;
+        el.confirmModal.hidden = true;
+      }
+
+      /* =====================================================================
+       * ربط الأحداث
+       * ===================================================================== */
+      el.togglePinBtn.addEventListener('click', function () {
+        const showing = el.pinInput.type === 'text';
+        el.pinInput.type = showing ? 'password' : 'text';
+        el.togglePinBtn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+        el.togglePinBtn.setAttribute('aria-label', showing ? 'إظهار رمز الأدمن' : 'إخفاء رمز الأدمن');
+        el.eyeOpenIcon.hidden = !showing;
+        el.eyeOffIcon.hidden = showing;
+        el.pinInput.focus();
+      });
+
+      el.loginForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        showLoginError('');
+
+        if (!isApiConfigured()) {
+          showLoginError('لا يمكن تسجيل الدخول لأن API_URL لا يزال غير مضبوط على رابط Google Apps Script.');
+          return;
+        }
+
+        const pin = el.pinInput.value.trim();
+        if (!pin) {
+          showLoginError('يُرجى إدخال رمز الأدمن أولاً.');
+          el.pinInput.focus();
+          return;
+        }
+
+        setButtonBusy(el.loginSubmitBtn, true, 'جارٍ التحقق...');
+        try {
+          const res = await callApi('admin_login', { pin: pin }, false);
+          // امسح الرمز من الحقل فور إرساله
+          el.pinInput.value = '';
+          if (!res.ok || !res.data || typeof res.data.adminToken !== 'string' || !res.data.adminToken.trim()) {
+            showLoginError(res.error || 'رمز الأدمن غير صحيح أو تعذّر إنشاء الجلسة.');
+            el.pinInput.focus();
+            return;
+          }
+          startSession(res.data.adminToken.trim(), res.data.expiresAt, res.serverTime);
+          showToast('تم تسجيل الدخول إلى لوحة الإدارة بنجاح.', 'ok');
+        } catch (err) {
+          el.pinInput.value = '';
+          showLoginError(err && err.message ? err.message : 'تعذّر إتمام تسجيل الدخول.');
+          el.pinInput.focus();
+        } finally {
+          setButtonBusy(el.loginSubmitBtn, false);
+        }
+      });
+
+      el.logoutBtn.addEventListener('click', function () {
+        forceLogout('تم تسجيل الخروج ومسح التوكن من الذاكرة بنجاح.', false);
+      });
+
+      el.generateKeyBtn.addEventListener('click', function () {
+        try {
+          el.newLicenseKey.value = generateSecureLicenseKey();
+          el.newLicenseKey.focus();
+          el.newLicenseKey.select();
+        } catch (err) {
+          showToast(err.message, 'err');
+        }
+      });
+
+      el.createLicenseForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const licenseKey = el.newLicenseKey.value.trim().toUpperCase();
+        const plan = el.newPlan.value.trim();
+        const maxQuota = Number(el.newMaxQuota.value);
+        const expiresAt = el.newExpiresAt.value.trim();
+        const notes = el.newNotes.value.trim();
+
+        if (!licenseKey || licenseKey.length < 4) {
+          showToast('يُرجى إدخال مفتاح ترخيص صالح أو الضغط على زر "توليد".', 'warn');
+          el.newLicenseKey.focus();
+          return;
+        }
+        if (!/^[A-Za-z0-9._-]+$/.test(licenseKey)) {
+          showToast('مفتاح الترخيص يجب أن يحتوي على أحرف إنجليزية وأرقام أو شرطات فقط.', 'warn');
+          el.newLicenseKey.focus();
+          return;
+        }
+        if (!Number.isFinite(maxQuota) || maxQuota < 0) {
+          showToast('الحد الأقصى للرصيد يجب أن يكون رقماً موجباً أو صفراً.', 'warn');
+          el.newMaxQuota.focus();
+          return;
+        }
+
+        setButtonBusy(el.createSubmitBtn, true, 'جارٍ الإنشاء...');
+        try {
+          const res = await callApi('admin_create_license', {
+            licenseKey: licenseKey,
+            plan: plan,
+            maxQuota: Math.floor(maxQuota),
+            expiresAt: expiresAt || '',
+            notes: notes
+          }, true);
+
+          if (!res.ok) {
+            showToast(res.error || 'تعذّر إنشاء الترخيص.', 'err');
+            return;
+          }
+
+          showToast('تم إنشاء الترخيص بنجاح.', 'ok');
+          el.newLicenseKey.value = generateSecureLicenseKey();
+          el.newNotes.value = '';
+          await fetchLicenses(true);
+        } catch (err) {
+          if (!err || !err.isAuth) {
+            showToast(err && err.message ? err.message : 'فشل إنشاء الترخيص.', 'err');
+          }
+        } finally {
+          setButtonBusy(el.createSubmitBtn, false);
+        }
+      });
+
+      /* Event Delegation لأزرار جدول التراخيص */
+      el.licensesTableBody.addEventListener('click', function (event) {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn || !el.licensesTableBody.contains(btn)) return;
+
+        const action = btn.dataset.action;
+        if (action === 'copy-key') {
+          copyText(btn.dataset.key || '', 'تم نسخ مفتاح الترخيص.');
+          return;
+        }
+        if (action === 'copy-device') {
+          copyText(btn.dataset.device || '', 'تم نسخ معرّف الجهاز.');
+          return;
+        }
+
+        const key = btn.dataset.key || '';
+        const item = findLicenseByKey(key);
+        if (!item) {
+          showToast('تعذّر العثور على الترخيص المحدد. يُرجى تحديث القائمة.', 'warn');
+          return;
+        }
+
+        if (action === 'edit') {
+          openEditModal(item);
+          return;
+        }
+
+        if (action === 'toggle-status') {
+          const willSuspend = item.status === 'active';
+          const nextStatus = willSuspend ? 'suspended' : 'active';
+          openConfirmModal({
+            title: willSuspend ? 'إيقاف الترخيص' : 'تفعيل الترخيص',
+            message: willSuspend
+              ? 'هل أنت متأكد من إيقاف هذا الترخيص مؤقتاً؟ لن يتمكن المستخدم المرتبط من تنفيذ عمليات جديدة.'
+              : 'هل أنت متأكد من إعادة تفعيل هذا الترخيص والسماح باستخدامه مجدداً؟',
+            licenseKey: item.licenseKey,
+            confirmLabel: willSuspend ? 'تأكيد الإيقاف' : 'تأكيد التفعيل',
+            danger: willSuspend,
+            onConfirm: async function () {
+              const ok = await updateLicenseRecord(
+                {
+                  licenseKey: item.licenseKey,
+                  status: nextStatus,
+                  plan: item.plan,
+                  maxQuota: item.maxQuota,
+                  expiresAt: formatDateInputValue(item.expiresAt),
+                  resetDeviceId: false,
+                  notes: item.notes
+                },
+                el.acceptConfirmBtn,
+                willSuspend ? 'تم إيقاف الترخيص.' : 'تم تفعيل الترخيص.'
+              );
+              if (ok) closeConfirmModal();
+            }
+          });
+          return;
+        }
+
+        if (action === 'reset-device') {
+          openConfirmModal({
+            title: 'فك ارتباط الجهاز',
+            message: 'سيتم حذف معرّف الجهاز المرتبط بهذا الترخيص ليتمكن المستخدم من تفعيله على جهاز آخر.',
+            licenseKey: item.licenseKey,
+            confirmLabel: 'فك الارتباط',
+            danger: false,
+            onConfirm: async function () {
+              const ok = await updateLicenseRecord(
+                {
+                  licenseKey: item.licenseKey,
+                  status: item.status === 'suspended' ? 'suspended' : (item.status === 'expired' ? 'expired' : 'active'),
+                  plan: item.plan,
+                  maxQuota: item.maxQuota,
+                  expiresAt: formatDateInputValue(item.expiresAt),
+                  resetDeviceId: true,
+                  notes: item.notes
+                },
+                el.acceptConfirmBtn,
+                'تم فك ارتباط الجهاز بنجاح.'
+              );
+              if (ok) closeConfirmModal();
+            }
+          });
+        }
+      });
+
+      el.editLicenseForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!editingLicenseKey) return;
+
+        const maxQuota = Number(el.editMaxQuota.value);
+        if (!Number.isFinite(maxQuota) || maxQuota < 0) {
+          showToast('الحد الأقصى للرصيد يجب أن يكون رقماً موجباً أو صفراً.', 'warn');
+          el.editMaxQuota.focus();
+          return;
+        }
+
+        const ok = await updateLicenseRecord(
+          {
+            licenseKey: editingLicenseKey,
+            status: el.editStatus.value,
+            plan: el.editPlan.value,
+            maxQuota: Math.floor(maxQuota),
+            expiresAt: el.editExpiresAt.value.trim(),
+            resetDeviceId: el.editResetDevice.checked,
+            notes: el.editNotes.value.trim()
+          },
+          el.saveEditBtn,
+          'تم حفظ تعديلات الترخيص بنجاح.'
+        );
+        if (ok) {
+          closeEditModal();
+        }
+      });
+
+      el.closeEditModalBtn.addEventListener('click', closeEditModal);
+      el.cancelEditBtn.addEventListener('click', closeEditModal);
+      el.editModal.addEventListener('click', function (event) {
+        if (event.target === el.editModal) closeEditModal();
+      });
+
+      el.acceptConfirmBtn.addEventListener('click', function () {
+        if (typeof pendingConfirmAction === 'function') {
+          pendingConfirmAction();
+        }
+      });
+      el.closeConfirmModalBtn.addEventListener('click', closeConfirmModal);
+      el.cancelConfirmBtn.addEventListener('click', closeConfirmModal);
+      el.confirmModal.addEventListener('click', function (event) {
+        if (event.target === el.confirmModal) closeConfirmModal();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          if (el.iosInstallModal && !el.iosInstallModal.hidden) closeIosInstallModal();
+          else if (!el.confirmModal.hidden) closeConfirmModal();
+          else if (!el.editModal.hidden) closeEditModal();
+        }
+      });
+
+      /* =====================================================================
+       * تثبيت PWA المستقل (admin.html) وتسجيل Service Worker بأمان
+       * ===================================================================== */
+      function isStandaloneDisplay() {
+        try {
+          if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+            return true;
+          }
+        } catch (_err) {
+          /* ignore */
+        }
+        return window.navigator.standalone === true;
+      }
+
+      function isIosDevice() {
+        const ua = (window.navigator.userAgent || '').toLowerCase();
+        if (/iphone|ipad|ipod/.test(ua)) {
+          return true;
+        }
+        return window.navigator.platform === 'MacIntel' && Number(window.navigator.maxTouchPoints) > 1;
+      }
+
+      function updateInstallButtonsVisibility() {
+        const shouldHide = isStandaloneDisplay();
+        if (el.installLoginBtn) el.installLoginBtn.hidden = shouldHide;
+        if (el.installTopbarBtn) el.installTopbarBtn.hidden = shouldHide;
+      }
+
+      function openIosInstallModal() {
+        if (!el.iosInstallModal) return;
+        el.iosInstallModal.hidden = false;
+        if (el.doneIosInstallBtn) el.doneIosInstallBtn.focus();
+      }
+
+      function closeIosInstallModal() {
+        if (!el.iosInstallModal) return;
+        el.iosInstallModal.hidden = true;
+      }
+
+      async function handleInstallClick() {
+        if (isStandaloneDisplay()) {
+          updateInstallButtonsVisibility();
+          showToast('لوحة التحكم مثبتة وتعمل حالياً كتطبيق مستقل.', 'info');
+          return;
+        }
+        if (deferredInstallPrompt) {
+          const promptEvent = deferredInstallPrompt;
+          deferredInstallPrompt = null;
+          try {
+            await promptEvent.prompt();
+            const choice = await promptEvent.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              if (el.installLoginBtn) el.installLoginBtn.hidden = true;
+              if (el.installTopbarBtn) el.installTopbarBtn.hidden = true;
+              showToast('تم بدء تثبيت لوحة التحكم كتطبيق مستقل.', 'ok');
+            } else {
+              showToast('تم إلغاء التثبيت. يمكنك المحاولة لاحقاً من الزر نفسه.', 'info');
+            }
+          } catch (_err) {
+            showToast('تعذّر إظهار نافذة التثبيت التلقائية. جرّب التثبيت من قائمة المتصفح.', 'warn');
+          }
+          return;
+        }
+        if (isIosDevice()) {
+          openIosInstallModal();
+          return;
+        }
+        showToast('لتثبيت لوحة التحكم: افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".', 'info');
+      }
+
+      function registerServiceWorkerSafely() {
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          const proto = window.location.protocol;
+          const host = window.location.hostname;
+          const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+          if (proto !== 'https:' && !(proto === 'http:' && isLocal)) {
+            return;
+          }
+          if (!window.isSecureContext) return;
+
+          navigator.serviceWorker.register('./sw.js', {
+            scope: './',
+            updateViaCache: 'none'
+          }).catch(function () {
+            /* عدم تعطيل لوحة الإدارة إذا تعذّر تسجيل عامل الخدمة مؤقتاً */
+          });
+        } catch (_err) {
+          /* عزل تام لأي خطأ في تسجيل عامل الخدمة */
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        updateInstallButtonsVisibility();
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        if (el.installLoginBtn) el.installLoginBtn.hidden = true;
+        if (el.installTopbarBtn) el.installTopbarBtn.hidden = true;
+        showToast('تم تثبيت لوحة إدارة فاتورتك AI كتطبيق مستقل بنجاح.', 'ok');
+      });
+
+      if (el.installLoginBtn) el.installLoginBtn.addEventListener('click', handleInstallClick);
+      if (el.installTopbarBtn) el.installTopbarBtn.addEventListener('click', handleInstallClick);
+      if (el.closeIosInstallModalBtn) el.closeIosInstallModalBtn.addEventListener('click', closeIosInstallModal);
+      if (el.doneIosInstallBtn) el.doneIosInstallBtn.addEventListener('click', closeIosInstallModal);
+      if (el.iosInstallModal) {
+        el.iosInstallModal.addEventListener('click', function (event) {
+          if (event.target === el.iosInstallModal) closeIosInstallModal();
+        });
+      }
+
+      /* بحث وتصفية وتحديث وتصدير */
+      el.licenseSearch.addEventListener('input', renderLicensesTable);
+      el.licenseStatusFilter.addEventListener('change', renderLicensesTable);
+      el.refreshLicensesBtn.addEventListener('click', function () { fetchLicenses(false); });
+      el.exportLicensesBtn.addEventListener('click', exportLicensesCsv);
+
+      el.logsSearch.addEventListener('input', renderLogsTable);
+      el.logsStatusFilter.addEventListener('change', renderLogsTable);
+      el.logsLimitSelect.addEventListener('change', function () { fetchLogs(false); });
+      el.refreshLogsBtn.addEventListener('click', function () { fetchLogs(false); });
+      el.exportLogsBtn.addEventListener('click', exportLogsCsv);
+
+      /* =====================================================================
+       * التهيئة الأولية الآمنة
+       * ===================================================================== */
+      function initAdminPanel() {
+        try {
+          if (el.loginView) el.loginView.hidden = false;
+          if (el.appShell) el.appShell.hidden = true;
+          updateApiWarningUI();
+          updateInstallButtonsVisibility();
+          registerServiceWorkerSafely();
+          if (el.newLicenseKey) {
+            try {
+              el.newLicenseKey.value = generateSecureLicenseKey();
+            } catch (_err) {
+              el.newLicenseKey.value = '';
+            }
+          }
+          if (el.pinInput && el.loginView && !el.loginView.hidden) {
+            el.pinInput.focus();
+          }
+        } catch (err) {
+          notifyRuntimeError(err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAdminPanel, { once: true });
+      } else {
+        initAdminPanel();
+      }
+    })();
+  </script>
+</body>
+</html>
